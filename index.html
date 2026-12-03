@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ru"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0b8f6b"><title>Булочка Чат</title>
+<meta name="theme-color" content="#0b8f6b"><title>Булочка Чат</title><link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon.png">
 <style>
 :root{--h:160;--fs:16px;--br:18px;--p:hsl(var(--h) 60% 32%);--pc:hsl(var(--h) 55% 88%);--onpc:hsl(var(--h) 60% 12%);--bg:hsl(var(--h) 20% 98%);--sc:hsl(var(--h) 18% 93%);--tx:hsl(var(--h) 10% 10%);--tx2:hsl(var(--h) 8% 38%);--ol:hsl(var(--h) 10% 80%);--wall:hsl(var(--h) 30% 94%)}
 :root[data-t=dark]{--p:hsl(var(--h) 55% 72%);--pc:hsl(var(--h) 50% 22%);--onpc:hsl(var(--h) 50% 90%);--bg:hsl(var(--h) 12% 8%);--sc:hsl(var(--h) 10% 15%);--tx:hsl(var(--h) 8% 92%);--tx2:hsl(var(--h) 6% 68%);--ol:hsl(var(--h) 8% 28%);--wall:hsl(var(--h) 14% 10%)}
@@ -22,7 +22,7 @@
 .inp{display:flex;gap:8px;padding:8px 10px;align-items:flex-end}.inp textarea{flex:1;border:0;border-radius:24px;background:var(--sc);color:var(--tx);font:inherit;padding:12px 16px;resize:none;outline:0;max-height:100px}
 .btn{border:0;border-radius:24px;background:var(--p);color:var(--bg);font:inherit;font-weight:500;padding:13px 22px;cursor:pointer}.btn.t{background:none;color:var(--p)}.snd{width:48px;height:48px;padding:0;border-radius:50%}
 .auth{justify-content:center;padding:24px;background:linear-gradient(160deg,var(--pc),var(--bg))}.auth .card{max-width:380px;width:100%;margin:auto;display:flex;flex-direction:column;gap:12px}.auth .in{margin:0}
-.logo{font-size:56px;text-align:center}[hidden]{display:none!important}.fm{display:flex;flex-direction:column;gap:12px}.tabs{display:flex;background:var(--sc);border-radius:24px;padding:4px}.tabs button{flex:1;border:0;background:none;border-radius:20px;padding:11px;font:inherit;color:var(--tx2);cursor:pointer}.tabs button.on{background:var(--p);color:var(--bg);font-weight:500}.err{color:#d32f2f;font-size:.88em;min-height:1.2em;text-align:center}
+.logo{font-size:56px;text-align:center}[hidden]{display:none!important}.fm{display:flex;flex-direction:column;gap:12px}.tabs{display:flex;background:var(--sc);border-radius:24px;padding:4px}.tabs button{flex:1;border:0;background:none;border-radius:20px;padding:11px;font:inherit;color:var(--tx2);cursor:pointer}.tabs button.on{background:var(--p);color:var(--bg);font-weight:500}.fab{position:absolute;right:18px;bottom:22px;width:56px;height:56px;border-radius:18px;border:0;background:linear-gradient(135deg,#ff9a00,#ee0979);color:#fff;font-size:28px;box-shadow:0 4px 12px #0004;cursor:pointer}.err{color:#d32f2f;font-size:.88em;min-height:1.2em;text-align:center}
 .sec{padding:18px 20px 6px;color:var(--p);font-weight:500;font-size:.88em}.set{display:flex;align-items:center;gap:12px;padding:12px 20px}.set span{flex:1}
 .sw{appearance:none;width:52px;height:32px;border-radius:16px;background:var(--sc);border:2px solid var(--ol);position:relative;cursor:pointer;flex:none;transition:.2s}.sw::after{content:"";position:absolute;top:6px;left:6px;width:16px;height:16px;border-radius:50%;background:var(--tx2);transition:.2s}.sw:checked{background:var(--p);border-color:var(--p)}.sw:checked::after{left:24px;top:2px;width:24px;height:24px;background:var(--bg)}
 select{background:var(--sc);color:var(--tx);border:1px solid var(--ol);border-radius:10px;padding:7px;font:inherit;font-size:.9em;max-width:48%}
@@ -40,7 +40,8 @@ select{background:var(--sc);color:var(--tx);border:1px solid var(--ol);border-ra
 .tag{font-size:.7em;padding:2px 7px;border-radius:8px;background:#f5576c;margin-left:6px}
 .ban{align-items:center;text-align:center;justify-content:center;gap:14px;padding:30px}
 </style></head><body>
-<div id="auth" class="v auth on"><div class="card">
+<div id="sp" class="v on" style="justify-content:center;align-items:center;gap:10px;background:linear-gradient(160deg,var(--pc),var(--bg))"><div style="font-size:64px">🥐</div><div class="pv">Загрузка…</div></div>
+<div id="auth" class="v auth"><div class="card">
 <div class="logo">🥐</div><h1 style="text-align:center;margin:0">Булочка Чат</h1>
 <div class="tabs"><button id="t1" class="on">Войти</button><button id="t2">Создать аккаунт</button></div>
 <div class="fm" id="f1"><input class="in" id="un1" placeholder="Имя пользователя" autocomplete="username"><input class="in" id="pw1" type="password" placeholder="Пароль" autocomplete="current-password"><div class="err" id="er1"></div><button class="btn" id="b1">Войти</button></div>
@@ -49,15 +50,16 @@ select{background:var(--sc);color:var(--tx);border:1px solid var(--ol);border-ra
 
 <div id="list" class="v"><div id="annb"></div>
 <div class="bar"><h1 id="ttl">Чаты</h1><button class="ib" id="adbtn" title="Админ-панель">👑</button><button class="ib" id="stbtn">⚙</button></div>
-<input class="in" id="q" placeholder="Поиск людей"><div class="list" id="lst"></div></div>
+<input class="in" id="q" placeholder="Поиск по имени или номеру"><div class="tabs" id="lt" style="margin:0 16px 8px"><button class="on" data-k="0">Люди</button><button data-k="1">Группы</button><button data-k="2">Каналы</button></div><div class="list" id="lst"></div><button class="fab" id="fab">＋</button></div>
 
-<div id="chat" class="v chat"><div class="bar"><button class="ib" data-go="list">←</button><div class="av" id="ca"></div><div class="mid"><div class="nm" id="cn"></div></div></div>
-<div class="msgs" id="ms"></div><div class="inp"><textarea id="tx" rows="1" placeholder="Сообщение"></textarea><button class="btn snd" id="sd">➤</button></div></div>
+<div id="chat" class="v chat"><div class="bar"><button class="ib" data-go="list">←</button><div class="av" id="ca"></div><div class="mid"><div class="nm" id="cn"></div><div class="pv" id="cs"></div></div><button class="ib" id="cm" style="display:none">⋮</button></div>
+<div class="msgs" id="ms"></div><div class="pv" id="ro" hidden style="padding:16px;text-align:center;background:var(--sc)">📢 В канале публикует только владелец</div><div class="inp" id="inp"><textarea id="tx" rows="1" placeholder="Сообщение"></textarea><button class="btn snd" id="sd">➤</button></div></div>
 
 <div id="set" class="v"><div class="bar"><button class="ib" data-go="list">←</button><h1>Настройки</h1></div><div class="list" id="sl"></div></div>
 
 <div id="adm" class="v adm"><div class="bar"><button class="ib" data-go="list" style="color:#fff">←</button><h1>Админ-панель</h1></div><div class="list" id="al"></div></div>
 
+<div id="md" class="v" style="background:#0009;justify-content:center;padding:24px"><div class="fm" style="background:var(--bg);border-radius:28px;padding:22px;max-width:420px;width:100%;margin:auto"><h2 style="margin:0">Создать</h2><select id="mt" style="max-width:100%;padding:12px"><option value="group">👥 Группа — пишут все</option><option value="channel">📢 Канал — пишет только владелец</option></select><input class="in" id="mn" style="margin:0" placeholder="Название"><input class="in" id="mdsc" style="margin:0" placeholder="Описание (необязательно)"><button class="btn" id="mk">Создать</button><button class="btn t" id="mc">Отмена</button></div></div>
 <div id="ban" class="v ban"><div style="font-size:60px">🚫</div><h2>Аккаунт заблокирован</h2><p>Администратор ограничил доступ.</p><button class="btn" id="out2">Выйти</button></div>
 
 <script type="module">
@@ -66,18 +68,21 @@ const firebaseConfig={apiKey:"AIzaSyCnfTmV60o7TaGYJCsg359oHPSX2EYG5gw",authDomai
 const ADMIN_NAME="булочка";
 // ================================================================================
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import{getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import{getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,onAuthStateChanged,setPersistence,browserLocalPersistence}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import{getFirestore,doc,setDoc,updateDoc,deleteDoc,getDoc,collection,collectionGroup,addDoc,query,where,orderBy,limit,onSnapshot,serverTimestamp,getCountFromServer}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-const $=i=>document.getElementById(i),app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
+const $=i=>document.getElementById(i),app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);setPersistence(auth,browserLocalPersistence).catch(()=>{});
 const hex=s=>[...new TextEncoder().encode(s)].map(b=>b.toString(16).padStart(2,"0")).join("");
 const mail=n=>hex(n.trim().toLowerCase())+"@bulka.chat";
 const esc=s=>String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
 let S={};try{S=JSON.parse(localStorage.getItem("bs")||"{}")}catch(e){}
 const g=(k,d=0)=>S[k]===undefined?d:S[k];const sv=()=>{try{localStorage.setItem("bs",JSON.stringify(S))}catch(e){}};
 function apply(){const r=document.documentElement;["","light","dark"][g("dark")]?r.setAttribute("data-t",["","light","dark"][g("dark")]):r.removeAttribute("data-t");r.style.setProperty("--h",g("hue",160));r.style.setProperty("--fs",["13px","16px","19px","22px"][g("fs",1)]);r.style.setProperty("--br",["6px","12px","20px"][g("br",1)]);}
-const go=v=>{["auth","list","chat","set","adm","ban"].forEach(x=>$(x).classList.toggle("on",x==v))};
-document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{go(b.dataset.go);if(b.dataset.go=="list")cur=null});
-let ph={},me=null,users={},chats={},cur=null,unsubs=[],isAdmin=false;
+const go=v=>{["sp","auth","list","chat","set","adm","ban"].forEach(x=>$(x).classList.toggle("on",x==v))};
+document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{go(b.dataset.go);if(b.dataset.go=="list")cur=rid=null});
+let pf=null,pq=0,rid=null,rooms={},tabk=0,ph={},me=null,users={},chats={},cur=null,unsubs=[],isAdmin=false;
+const sha=async x=>[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(x)))].map(b=>b.toString(16).padStart(2,"0")).join("");
+const normPh=p=>{let d=p.replace(/\D/g,"");if(d.length==11&&d[0]=="8")d="7"+d.slice(1);return d};
+async function ensureIdx(id){try{const p=await getDoc(doc(db,"phones",id));if(p.exists())await setDoc(doc(db,"phoneIndex",await sha(normPh(p.data().phone))),{uid:id})}catch(e){}}
 // ---- auth
 const norm=x=>x.trim().toLowerCase(),er=t=>{$("er1").textContent=t;$("er2").textContent=t};
 const tab=n=>{$("f1").hidden=n!=1;$("f2").hidden=n!=2;$("t1").classList.toggle("on",n==1);$("t2").classList.toggle("on",n==2);er("")};
@@ -92,7 +97,7 @@ try{if((await getDoc(doc(db,"usernames",norm(n)))).exists())return er("Это и
 try{const rs=await getDoc(doc(db,"settings","app"));if(rs.exists()&&rs.data().regOpen===false&&norm(n)!=ADMIN_NAME)return er("Регистрация закрыта администратором")}catch(e){}
 try{const c=await createUserWithEmailAndPassword(auth,mail(n),p);const id=c.user.uid;
 await setDoc(doc(db,"users",id),{name:n,lname:norm(n),banned:false,created:serverTimestamp(),role:norm(n)==ADMIN_NAME?"admin":"user"});
-await setDoc(doc(db,"usernames",norm(n)),{uid:id});await setDoc(doc(db,"phones",id),{phone:ph})}catch(e){er(msg(e))}}
+await setDoc(doc(db,"usernames",norm(n)),{uid:id});await setDoc(doc(db,"phones",id),{phone:ph});try{await setDoc(doc(db,"phoneIndex",await sha(normPh(ph))),{uid:id})}catch(e){}}catch(e){er(msg(e))}}
 async function login(){er("");const n=$("un1").value,p=$("pw1").value;if(!n.trim()||!p)return er("Введите имя и пароль");
 let ex=false;try{ex=(await getDoc(doc(db,"usernames",norm(n)))).exists()}catch(e){}
 try{const c=await signInWithEmailAndPassword(auth,mail(n),p);if(!ex)try{await setDoc(doc(db,"usernames",norm(n)),{uid:c.user.uid})}catch(e){}}
@@ -100,26 +105,44 @@ catch(e){er(e.code=="auth/invalid-credential"||e.code=="auth/user-not-found"?(ex
 $("b1").onclick=login;$("b2").onclick=reg;$("pw1").onkeydown=e=>{if(e.key=="Enter")login()};
 const lo=()=>signOut(auth);$("out2").onclick=lo;
 onAuthStateChanged(auth,u=>{unsubs.forEach(f=>f());unsubs=[];if(!u){me=null;go("auth");return}
-isAdmin=u.email==mail(ADMIN_NAME);
-unsubs.push(onSnapshot(doc(db,"users",u.uid),d=>{me={id:u.uid,...d.data()};if(me.banned){go("ban")}else if($("auth").classList.contains("on")||$("ban").classList.contains("on"))go("list")}));
+isAdmin=u.email==mail(ADMIN_NAME);ensureIdx(u.uid);
+unsubs.push(onSnapshot(doc(db,"users",u.uid),d=>{me={id:u.uid,...d.data()};if(me.banned){go("ban")}else if($("sp").classList.contains("on")||$("auth").classList.contains("on")||$("ban").classList.contains("on"))go("list")}));
 unsubs.push(onSnapshot(collection(db,"users"),s=>{users={};s.forEach(d=>users[d.id]={id:d.id,...d.data()});rl();ra()}));
 if(isAdmin)unsubs.push(onSnapshot(collection(db,"phones"),s=>{ph={};s.forEach(d=>ph[d.id]=d.data().phone);ra()},()=>{}));
 unsubs.push(onSnapshot(query(collection(db,"chats"),where("members","array-contains",u.uid)),s=>{chats={};s.forEach(d=>chats[d.id]=d.data());rl()},()=>{}));
+unsubs.push(onSnapshot(collection(db,"rooms"),s=>{rooms={};s.forEach(d=>rooms[d.id]=d.data());rl()},()=>{}));
 unsubs.push(onSnapshot(query(collection(db,"announcements"),orderBy("ts","desc"),limit(1)),s=>{s.forEach(d=>{if(localStorage.getItem("ann")!=d.id)$("annb").innerHTML=`<div class="ann">📢<span>${esc(d.data().text)}</span><b onclick="this.parentNode.remove();localStorage.setItem('ann','${d.id}')">✕</b></div>`})},()=>{}))});
 // ---- list
 const cid=o=>[me.id,o].sort().join("_");const tm=t=>{if(!t)return"";const d=t.toDate();return d.getHours()+":"+("0"+d.getMinutes()).slice(-2)};
 const ini=n=>(n||"?")[0].toUpperCase();
-function rl(){if(!me)return;const q=$("q").value.toLowerCase();let a=Object.values(users).filter(u=>u.id!=me.id&&(!q||u.lname.includes(q)));
+function rl(){if(!me)return;const q=$("q").value.toLowerCase();let h="";
+if(tabk==0){const qq=q.replace(/^@/,"");let a=Object.values(users).filter(u=>u.id!=me.id&&(!qq||u.lname.includes(qq)||pf==u.id));
 a.sort((x,y)=>((chats[cid(y.id)]?.ts?.seconds||0)-(chats[cid(x.id)]?.ts?.seconds||0))||x.lname.localeCompare(y.lname));
-$("lst").innerHTML=a.map(u=>{const c=chats[cid(u.id)];return`<div class="row" data-u="${u.id}"><div class="av">${ini(u.name)}</div><div class="mid"><div class="nm">${esc(u.name)}${u.role=="admin"?'<span class="crown">👑 админ</span>':""}</div><div class="pv">${c?esc(c.last):"Нажмите, чтобы написать"}</div></div><div class="rt">${c?tm(c.ts):""}</div></div>`}).join("")||'<p style="text-align:center;color:var(--tx2);padding:30px">Пока никого. Позовите друзей зарегистрироваться 🙂</p>';
-$("lst").querySelectorAll(".row").forEach(r=>r.onclick=()=>openChat(r.dataset.u))}
-$("q").oninput=rl;
+h=a.map(u=>{const c=chats[cid(u.id)];return`<div class="row" data-u="${u.id}"><div class="av">${ini(u.name)}</div><div class="mid"><div class="nm">${esc(u.name)}${u.role=="admin"?'<span class="crown">👑 админ</span>':""}</div><div class="pv">${c?esc(c.last):"Нажмите, чтобы написать"}</div></div><div class="rt">${c?tm(c.ts):""}</div></div>`}).join("")||'<p style="text-align:center;color:var(--tx2);padding:30px">Пока никого. Позовите друзей 🙂</p>'}
+else{const ty=tabk==1?"group":"channel";let a=Object.entries(rooms).map(([id,r])=>({id,...r})).filter(r=>r.type==ty&&(!q||r.name.toLowerCase().includes(q)));a.sort((x,y)=>(y.ts?.seconds||0)-(x.ts?.seconds||0));
+h=a.map(r=>`<div class="row" data-r="${r.id}"><div class="av">${ty=="channel"?"📢":"👥"}</div><div class="mid"><div class="nm">${esc(r.name)}</div><div class="pv">${esc(r.last||r.desc||"Нет сообщений")}</div></div><div class="rt">${r.members.includes(me.id)?"":'<span class="crown" style="font-size:.9em;padding:4px 10px">Вступить</span><br>'}${r.members.length} 👤</div></div>`).join("")||`<p style="text-align:center;color:var(--tx2);padding:30px">Пока пусто. Нажмите ＋ и создайте первым</p>`}
+$("lst").innerHTML=h;
+$("lst").querySelectorAll("[data-u]").forEach(r=>r.onclick=()=>openChat("u",r.dataset.u));
+$("lst").querySelectorAll("[data-r]").forEach(r=>r.onclick=()=>enter(r.dataset.r))}
+$("q").oninput=async()=>{const v=$("q").value;pf=null;const my=++pq;if(/^[\d+\s()-]{10,}$/.test(v)&&normPh(v).length>=10){try{const d=await getDoc(doc(db,"phoneIndex",await sha(normPh(v))));if(d.exists()&&my==pq)pf=d.data().uid}catch(e){}}rl()};
+document.querySelectorAll("#lt button").forEach(b=>b.onclick=()=>{tabk=+b.dataset.k;document.querySelectorAll("#lt button").forEach(x=>x.classList.toggle("on",x==b));$("ttl").textContent=["Чаты","Группы","Каналы"][tabk];rl()});
+$("fab").onclick=()=>{$("mt").value=tabk==2?"channel":"group";$("md").classList.add("on")};$("mc").onclick=()=>$("md").classList.remove("on");
+$("mk").onclick=async()=>{const n=$("mn").value.trim(),t=$("mt").value;if(n.length<2)return alert("Название — от 2 символов");
+try{await addDoc(collection(db,"rooms"),{type:t,name:n,desc:$("mdsc").value.trim(),owner:me.id,members:[me.id],last:"",ts:serverTimestamp()});$("mn").value=$("mdsc").value="";$("md").classList.remove("on");tabk=t=="group"?1:2;document.querySelectorAll("#lt button").forEach(x=>x.classList.toggle("on",+x.dataset.k==tabk));rl()}catch(e){alert("Ошибка: "+e.code)}};
+async function enter(id){const r=rooms[id];if(!r.members.includes(me.id)){if(!confirm("Вступить в «"+r.name+"»?"))return;try{await updateDoc(doc(db,"rooms",id),{members:[...r.members,me.id]});r.members.push(me.id)}catch(e){return alert("Ошибка: "+e.code)}}openChat("r",id)}
 // ---- chat
 let mu=null;
-function openChat(uid){cur=uid;const u=users[uid];$("ca").textContent=ini(u.name);$("cn").textContent=u.name;$("ms").innerHTML="";go("chat");mu&&mu();
-mu=onSnapshot(query(collection(db,"chats",cid(uid),"messages"),orderBy("ts")),s=>{$("ms").innerHTML=s.docs.map(d=>{const m=d.data(),o=m.from==me.id;return`<div class="m ${o?"o":"i"}">${esc(m.text)}<small>${tm(m.ts)}${o?" ✓✓":""}</small></div>`}).join("");$("ms").scrollTop=1e9});unsubs.push(mu)}
-async function send(){const t=$("tx").value.trim();if(!t||!cur)return;$("tx").value="";const id=cid(cur);
-try{await setDoc(doc(db,"chats",id),{members:[me.id,cur],last:t,ts:serverTimestamp()});await addDoc(collection(db,"chats",id,"messages"),{from:me.id,text:t,ts:serverTimestamp()})}catch(e){alert("Не отправлено: "+e.code)}}
+function openChat(k,id){cur=k=="u"?id:null;rid=k=="r"?id:null;const u=users[id],r=rooms[id];
+$("ca").textContent=k=="u"?ini(u.name):(r.type=="channel"?"📢":"👥");$("cn").textContent=k=="u"?u.name:r.name;
+$("cs").textContent=k=="u"?"":(r.type=="channel"?"Канал":"Группа")+" · "+r.members.length+" участн."+(r.desc?" · "+r.desc:"");
+$("cm").style.display=k=="r"?"":"none";const ro=k=="r"&&r.type=="channel"&&r.owner!=me.id;$("inp").hidden=ro;$("ro").hidden=!ro;
+$("ms").innerHTML="";go("chat");mu&&mu();
+const path=k=="u"?["chats",cid(id)]:["rooms",id];
+mu=onSnapshot(query(collection(db,...path,"messages"),orderBy("ts")),s=>{$("ms").innerHTML=s.docs.map(d=>{const m=d.data(),o=m.from==me.id;return`<div class="m ${o?"o":"i"}">${k=="r"&&!o?`<b style="color:var(--p);font-size:.8em">${esc(users[m.from]?.name||"?")}</b><br>`:""}${esc(m.text)}<small>${tm(m.ts)}${o&&k=="u"?" ✓✓":""}</small></div>`}).join("");$("ms").scrollTop=1e9},()=>{});unsubs.push(mu)}
+$("cm").onclick=async()=>{const r=rooms[rid];if(!r)return;try{if(r.owner==me.id){if(confirm("Удалить «"+r.name+"» для всех?")){await deleteDoc(doc(db,"rooms",rid));go("list")}}else if(confirm("Покинуть «"+r.name+"»?")){await updateDoc(doc(db,"rooms",rid),{members:r.members.filter(x=>x!=me.id)});go("list")}}catch(e){alert("Ошибка: "+e.code)}};
+async function send(){const t=$("tx").value.trim();if(!t||(!cur&&!rid))return;$("tx").value="";
+try{if(rid){await addDoc(collection(db,"rooms",rid,"messages"),{from:me.id,text:t,ts:serverTimestamp()});await updateDoc(doc(db,"rooms",rid),{last:t,ts:serverTimestamp()})}
+else{const id=cid(cur);await setDoc(doc(db,"chats",id),{members:[me.id,cur],last:t,ts:serverTimestamp()});await addDoc(collection(db,"chats",id,"messages"),{from:me.id,text:t,ts:serverTimestamp()})}}catch(e){alert("Не отправлено: "+e.code)}}
 $("sd").onclick=send;$("tx").onkeydown=e=>{if(e.key=="Enter"&&!e.shiftKey&&g("ent",1)){e.preventDefault();send()}};
 // ---- settings
 const D=[["Внешний вид",[["dark","Тема","sel",["Системная","Светлая","Тёмная"]],["hue","Цвет акцента","hue"],["fs","Размер шрифта","sel",["Мелкий","Обычный","Крупный","Огромный"],1],["br","Скругление пузырей","sel",["Квадратные","Средние","Круглые"],1],["compact","Компактный список","sw"],["anim","Анимации","sw",1]]],
