@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ru"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0b8f6b"><title>Булочка Чат</title><link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon.png">
+<meta name="theme-color" content="#0b8f6b"><title>Булочка Чат</title><link rel="icon" href="icon.svg"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png">
 <style>
 :root{--h:160;--fs:16px;--br:18px;--p:hsl(var(--h) 60% 32%);--pc:hsl(var(--h) 55% 88%);--onpc:hsl(var(--h) 60% 12%);--bg:hsl(var(--h) 20% 98%);--sc:hsl(var(--h) 18% 93%);--tx:hsl(var(--h) 10% 10%);--tx2:hsl(var(--h) 8% 38%);--ol:hsl(var(--h) 10% 80%);--wall:hsl(var(--h) 30% 94%)}
 :root[data-t=dark]{--p:hsl(var(--h) 55% 72%);--pc:hsl(var(--h) 50% 22%);--onpc:hsl(var(--h) 50% 90%);--bg:hsl(var(--h) 12% 8%);--sc:hsl(var(--h) 10% 15%);--tx:hsl(var(--h) 8% 92%);--tx2:hsl(var(--h) 6% 68%);--ol:hsl(var(--h) 8% 28%);--wall:hsl(var(--h) 14% 10%)}
@@ -59,6 +59,7 @@ select{background:var(--sc);color:var(--tx);border:1px solid var(--ol);border-ra
 
 <div id="adm" class="v adm"><div class="bar"><button class="ib" data-go="list" style="color:#fff">←</button><h1>Админ-панель</h1></div><div class="list" id="al"></div></div>
 
+<div id="gs" class="v"><div class="bar"><button class="ib" id="gb">←</button><h1 id="gt">Группа</h1></div><div class="list" id="gl"></div></div>
 <div id="md" class="v" style="background:#0009;justify-content:center;padding:24px"><div class="fm" style="background:var(--bg);border-radius:28px;padding:22px;max-width:420px;width:100%;margin:auto"><h2 style="margin:0">Создать</h2><select id="mt" style="max-width:100%;padding:12px"><option value="group">👥 Группа — пишут все</option><option value="channel">📢 Канал — пишет только владелец</option></select><input class="in" id="mn" style="margin:0" placeholder="Название"><input class="in" id="mdsc" style="margin:0" placeholder="Описание (необязательно)"><button class="btn" id="mk">Создать</button><button class="btn t" id="mc">Отмена</button></div></div>
 <div id="ban" class="v ban"><div style="font-size:60px">🚫</div><h2>Аккаунт заблокирован</h2><p>Администратор ограничил доступ.</p><button class="btn" id="out2">Выйти</button></div>
 
@@ -77,9 +78,9 @@ const esc=s=>String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[
 let S={};try{S=JSON.parse(localStorage.getItem("bs")||"{}")}catch(e){}
 const g=(k,d=0)=>S[k]===undefined?d:S[k];const sv=()=>{try{localStorage.setItem("bs",JSON.stringify(S))}catch(e){}};
 function apply(){const r=document.documentElement;["","light","dark"][g("dark")]?r.setAttribute("data-t",["","light","dark"][g("dark")]):r.removeAttribute("data-t");r.style.setProperty("--h",g("hue",160));r.style.setProperty("--fs",["13px","16px","19px","22px"][g("fs",1)]);r.style.setProperty("--br",["6px","12px","20px"][g("br",1)]);}
-const go=v=>{["sp","auth","list","chat","set","adm","ban"].forEach(x=>$(x).classList.toggle("on",x==v))};
+const go=v=>{["sp","auth","list","chat","set","adm","ban","gs"].forEach(x=>$(x).classList.toggle("on",x==v))};
 document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{go(b.dataset.go);if(b.dataset.go=="list")cur=rid=null});
-let pf=null,pq=0,rid=null,rooms={},tabk=0,ph={},me=null,users={},chats={},cur=null,unsubs=[],isAdmin=false;
+let W=null,nst={},nl={},pf=null,pq=0,rid=null,rooms={},tabk=0,ph={},me=null,users={},chats={},cur=null,unsubs=[],isAdmin=false;
 const sha=async x=>[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(x)))].map(b=>b.toString(16).padStart(2,"0")).join("");
 const normPh=p=>{let d=p.replace(/\D/g,"");if(d.length==11&&d[0]=="8")d="7"+d.slice(1);return d};
 async function ensureIdx(id){try{const p=await getDoc(doc(db,"phones",id));if(p.exists())await setDoc(doc(db,"phoneIndex",await sha(normPh(p.data().phone))),{uid:id})}catch(e){}}
@@ -105,12 +106,13 @@ catch(e){er(e.code=="auth/invalid-credential"||e.code=="auth/user-not-found"?(ex
 $("b1").onclick=login;$("b2").onclick=reg;$("pw1").onkeydown=e=>{if(e.key=="Enter")login()};
 const lo=()=>signOut(auth);$("out2").onclick=lo;
 onAuthStateChanged(auth,u=>{unsubs.forEach(f=>f());unsubs=[];if(!u){me=null;go("auth");return}
-isAdmin=u.email==mail(ADMIN_NAME);ensureIdx(u.uid);
+isAdmin=u.email==mail(ADMIN_NAME);ensureIdx(u.uid);nst.u=nst.r=0;W=null;
 unsubs.push(onSnapshot(doc(db,"users",u.uid),d=>{me={id:u.uid,...d.data()};if(me.banned){go("ban")}else if($("sp").classList.contains("on")||$("auth").classList.contains("on")||$("ban").classList.contains("on"))go("list")}));
 unsubs.push(onSnapshot(collection(db,"users"),s=>{users={};s.forEach(d=>users[d.id]={id:d.id,...d.data()});rl();ra()}));
 if(isAdmin)unsubs.push(onSnapshot(collection(db,"phones"),s=>{ph={};s.forEach(d=>ph[d.id]=d.data().phone);ra()},()=>{}));
-unsubs.push(onSnapshot(query(collection(db,"chats"),where("members","array-contains",u.uid)),s=>{chats={};s.forEach(d=>chats[d.id]=d.data());rl()},()=>{}));
-unsubs.push(onSnapshot(collection(db,"rooms"),s=>{rooms={};s.forEach(d=>rooms[d.id]=d.data());rl()},()=>{}));
+unsubs.push(onSnapshot(query(collection(db,"chats"),where("members","array-contains",u.uid)),s=>{chats={};s.forEach(d=>chats[d.id]=d.data());notif(s,"u");rl()},()=>{}));
+unsubs.push(onSnapshot(collection(db,"rooms"),s=>{rooms={};s.forEach(d=>rooms[d.id]=d.data());notif(s,"r");rl()},()=>{}));
+unsubs.push(onSnapshot(doc(db,"wallet",u.uid),async d=>{if(!d.exists()){try{await setDoc(doc(db,"wallet",u.uid),{stars:30,premium:false,lastBonus:serverTimestamp()})}catch(e){}}else{W=d.data();if($("set").classList.contains("on"))bs()}},()=>{}));
 unsubs.push(onSnapshot(query(collection(db,"announcements"),orderBy("ts","desc"),limit(1)),s=>{s.forEach(d=>{if(localStorage.getItem("ann")!=d.id)$("annb").innerHTML=`<div class="ann">📢<span>${esc(d.data().text)}</span><b onclick="this.parentNode.remove();localStorage.setItem('ann','${d.id}')">✕</b></div>`})},()=>{}))});
 // ---- list
 const cid=o=>[me.id,o].sort().join("_");const tm=t=>{if(!t)return"";const d=t.toDate();return d.getHours()+":"+("0"+d.getMinutes()).slice(-2)};
@@ -118,7 +120,7 @@ const ini=n=>(n||"?")[0].toUpperCase();
 function rl(){if(!me)return;const q=$("q").value.toLowerCase();let h="";
 if(tabk==0){const qq=q.replace(/^@/,"");let a=Object.values(users).filter(u=>u.id!=me.id&&(!qq||u.lname.includes(qq)||pf==u.id));
 a.sort((x,y)=>((chats[cid(y.id)]?.ts?.seconds||0)-(chats[cid(x.id)]?.ts?.seconds||0))||x.lname.localeCompare(y.lname));
-h=a.map(u=>{const c=chats[cid(u.id)];return`<div class="row" data-u="${u.id}"><div class="av">${ini(u.name)}</div><div class="mid"><div class="nm">${esc(u.name)}${u.role=="admin"?'<span class="crown">👑 админ</span>':""}</div><div class="pv">${c?esc(c.last):"Нажмите, чтобы написать"}</div></div><div class="rt">${c?tm(c.ts):""}</div></div>`}).join("")||'<p style="text-align:center;color:var(--tx2);padding:30px">Пока никого. Позовите друзей 🙂</p>'}
+h=a.map(u=>{const c=chats[cid(u.id)];return`<div class="row" data-u="${u.id}"><div class="av">${ini(u.name)}</div><div class="mid"><div class="nm">${nk(u)}${u.role=="admin"?'<span class="crown">👑 админ</span>':""}</div><div class="pv">${c?esc(c.last):"Нажмите, чтобы написать"}</div></div><div class="rt">${c?tm(c.ts):""}</div></div>`}).join("")||'<p style="text-align:center;color:var(--tx2);padding:30px">Пока никого. Позовите друзей 🙂</p>'}
 else{const ty=tabk==1?"group":"channel";let a=Object.entries(rooms).map(([id,r])=>({id,...r})).filter(r=>r.type==ty&&(!q||r.name.toLowerCase().includes(q)));a.sort((x,y)=>(y.ts?.seconds||0)-(x.ts?.seconds||0));
 h=a.map(r=>`<div class="row" data-r="${r.id}"><div class="av">${ty=="channel"?"📢":"👥"}</div><div class="mid"><div class="nm">${esc(r.name)}</div><div class="pv">${esc(r.last||r.desc||"Нет сообщений")}</div></div><div class="rt">${r.members.includes(me.id)?"":'<span class="crown" style="font-size:.9em;padding:4px 10px">Вступить</span><br>'}${r.members.length} 👤</div></div>`).join("")||`<p style="text-align:center;color:var(--tx2);padding:30px">Пока пусто. Нажмите ＋ и создайте первым</p>`}
 $("lst").innerHTML=h;
@@ -133,17 +135,49 @@ async function enter(id){const r=rooms[id];if(!r.members.includes(me.id)){if(!co
 // ---- chat
 let mu=null;
 function openChat(k,id){cur=k=="u"?id:null;rid=k=="r"?id:null;const u=users[id],r=rooms[id];
-$("ca").textContent=k=="u"?ini(u.name):(r.type=="channel"?"📢":"👥");$("cn").textContent=k=="u"?u.name:r.name;
+$("ca").textContent=k=="u"?ini(u.name):(r.type=="channel"?"📢":"👥");$("cn").innerHTML=k=="u"?nk(u):esc(r.name);
 $("cs").textContent=k=="u"?"":(r.type=="channel"?"Канал":"Группа")+" · "+r.members.length+" участн."+(r.desc?" · "+r.desc:"");
 $("cm").style.display=k=="r"?"":"none";const ro=k=="r"&&r.type=="channel"&&r.owner!=me.id;$("inp").hidden=ro;$("ro").hidden=!ro;
 $("ms").innerHTML="";go("chat");mu&&mu();
 const path=k=="u"?["chats",cid(id)]:["rooms",id];
-mu=onSnapshot(query(collection(db,...path,"messages"),orderBy("ts")),s=>{$("ms").innerHTML=s.docs.map(d=>{const m=d.data(),o=m.from==me.id;return`<div class="m ${o?"o":"i"}">${k=="r"&&!o?`<b style="color:var(--p);font-size:.8em">${esc(users[m.from]?.name||"?")}</b><br>`:""}${esc(m.text)}<small>${tm(m.ts)}${o&&k=="u"?" ✓✓":""}</small></div>`}).join("");$("ms").scrollTop=1e9},()=>{});unsubs.push(mu)}
-$("cm").onclick=async()=>{const r=rooms[rid];if(!r)return;try{if(r.owner==me.id){if(confirm("Удалить «"+r.name+"» для всех?")){await deleteDoc(doc(db,"rooms",rid));go("list")}}else if(confirm("Покинуть «"+r.name+"»?")){await updateDoc(doc(db,"rooms",rid),{members:r.members.filter(x=>x!=me.id)});go("list")}}catch(e){alert("Ошибка: "+e.code)}};
+mu=onSnapshot(query(collection(db,...path,"messages"),orderBy("ts")),s=>{$("ms").innerHTML=s.docs.map(d=>{const m=d.data(),o=m.from==me.id;return`<div class="m ${o?"o":"i"}">${k=="r"&&!o?`<b style="color:var(--p);font-size:.8em">${users[m.from]?nk(users[m.from]):"?"}</b><br>`:""}${esc(m.text)}<small>${tm(m.ts)}${o&&k=="u"?" ✓✓":""}</small></div>`}).join("");$("ms").scrollTop=1e9},()=>{});unsubs.push(mu)}
+$("cm").onclick=()=>{rg();go("gs")};
 async function send(){const t=$("tx").value.trim();if(!t||(!cur&&!rid))return;$("tx").value="";
-try{if(rid){await addDoc(collection(db,"rooms",rid,"messages"),{from:me.id,text:t,ts:serverTimestamp()});await updateDoc(doc(db,"rooms",rid),{last:t,ts:serverTimestamp()})}
-else{const id=cid(cur);await setDoc(doc(db,"chats",id),{members:[me.id,cur],last:t,ts:serverTimestamp()});await addDoc(collection(db,"chats",id,"messages"),{from:me.id,text:t,ts:serverTimestamp()})}}catch(e){alert("Не отправлено: "+e.code)}}
+try{if(rid){await addDoc(collection(db,"rooms",rid,"messages"),{from:me.id,text:t,ts:serverTimestamp()});await updateDoc(doc(db,"rooms",rid),{last:t,by:me.id,ts:serverTimestamp()})}
+else{const id=cid(cur);await setDoc(doc(db,"chats",id),{members:[me.id,cur],last:t,by:me.id,ts:serverTimestamp()});await addDoc(collection(db,"chats",id,"messages"),{from:me.id,text:t,ts:serverTimestamp()})}}catch(e){alert("Не отправлено: "+e.code)}}
 $("sd").onclick=send;$("tx").onkeydown=e=>{if(e.key=="Enter"&&!e.shiftKey&&g("ent",1)){e.preventDefault();send()}};
+// ---- stars / premium / push / group settings
+const GR=["linear-gradient(90deg,#ff9a00,#ee0979)","linear-gradient(90deg,#00c6ff,#7b2ff7)","linear-gradient(90deg,#11998e,#38ef7d)","linear-gradient(90deg,#f7971e,#ffd200)"],BD=["⭐","💎","🔥","👑","🚀","🌈","🦄","🍀"];
+const nk=u=>u.prem?`<span style="background:${GR[u.grad||0]};-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:700">${esc(u.name)}</span>${u.badge?" "+u.badge:""}`:esc(u.name);
+function starsCard(){const w=W||{stars:0,premium:false},lb=W&&W.lastBonus&&W.lastBonus.toMillis?W.lastBonus.toMillis():Date.now(),ready=Date.now()-lb>864e5;
+let h=`<div style="margin:12px 16px;padding:18px;border-radius:24px;background:linear-gradient(135deg,#f7971e,#ee0979 60%,#7b2ff7);color:#fff"><div style="font-size:.85em;opacity:.9">Ваш баланс</div><div style="font-size:34px;font-weight:700">⭐ ${w.stars}</div><div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn" style="background:#fff;color:#c2185b" onclick="__bonus()">🎁 Бонус +20 ⭐${ready?"":" (позже)"}</button>${w.premium?"":`<button class="btn" style="background:#0006;color:#fff" onclick="__buy()">💎 Premium — 100 ⭐</button>`}</div></div>`;
+if(w.premium)h+=`<div class="sec">💎 Premium: цвет ника</div><div class="hues">${GR.map((g,i)=>`<b style="background:${g}" class="${me.prem&&(me.grad||0)==i?"on":""}" onclick="__gr(${i})"></b>`).join("")}</div><div class="sec">Значок рядом с ником</div><div class="hues" style="font-size:26px">${BD.map(b=>`<b style="width:auto;height:auto;background:none;border-radius:10px;padding:2px 6px;${me.badge==b?"border-color:var(--tx)":""}" onclick="__bd('${b}')">${b}</b>`).join("")}<b onclick="__bd('')" style="width:auto;height:auto;background:none;font-size:14px;padding:8px">без значка</b></div>`;
+if("Notification" in window)h+=`<div class="set"><span>🔔 Push-уведомления: ${Notification.permission=="granted"?"включены":"выключены"}</span><button class="btn" onclick="__nt()">Включить</button></div>`;
+return h}
+const er2=e=>alert("Ошибка: "+(e.code||e.message));
+window.__bonus=async()=>{try{await updateDoc(doc(db,"wallet",me.id),{stars:W.stars+20,lastBonus:serverTimestamp()});alert("+20 ⭐")}catch(e){alert("Бонус доступен раз в 24 часа")}};
+window.__buy=async()=>{if(!W||W.stars<100)return alert("Не хватает звёзд. Нужно 100 ⭐");if(!confirm("Купить Premium за 100 ⭐?"))return;try{await updateDoc(doc(db,"wallet",me.id),{stars:W.stars-100,premium:true});await updateDoc(doc(db,"users",me.id),{prem:true,grad:0,badge:"💎"});alert("Premium активирован 💎")}catch(e){er2(e)}};
+window.__gr=i=>updateDoc(doc(db,"users",me.id),{grad:i,prem:true}).catch(er2);
+window.__bd=b=>updateDoc(doc(db,"users",me.id),{badge:b,prem:true}).catch(er2);
+window.__nt=()=>Notification.requestPermission().then(bs);
+function pop(k,x){if(g("nt",1)==0||!("Notification" in window)||Notification.permission!="granted")return;const who=k=="u"?(users[x.by]?.name||"Новое сообщение"):x.name,body=(k=="r"&&users[x.by]?users[x.by].name+": ":"")+x.last;
+try{navigator.serviceWorker.ready.then(r=>r.showNotification(who,{body,icon:"icon.png",badge:"icon.png",tag:k+(x.ts?.seconds||0),vibrate:[100,50,100]}))}catch(e){try{new Notification(who,{body,icon:"icon.png"})}catch(_){}}}
+function notif(s,k){if(!me)return;const init=nst[k];s.forEach(d=>{const x=d.data(),t=x.ts&&x.ts.toMillis?x.ts.toMillis():0;if(!t)return;const key=k+d.id;
+if(init&&nl[key]!==t&&x.by&&x.by!=me.id&&(k=="u"||x.members.includes(me.id))&&!(document.visibilityState=="visible"&&(k=="u"?cur&&cid(cur)==d.id:rid==d.id)))pop(k,x);nl[key]=t});nst[k]=1}
+function rg(){const r=rooms[rid];if(!r)return go("list");const ow=r.owner==me.id;$("gt").textContent=(r.type=="channel"?"Канал":"Группа")+" · настройки";
+let h=ow?`<div class="set"><input class="in" id="gn" style="margin:0;flex:1" value="${esc(r.name)}"></div><div class="set"><input class="in" id="gd" style="margin:0;flex:1" placeholder="Описание" value="${esc(r.desc||"")}"></div><div class="set"><button class="btn" id="gsv" style="width:100%">Сохранить</button></div>`:`<div class="set"><span><b>${esc(r.name)}</b><br><small>${esc(r.desc||"")}</small></span></div>`;
+h+=`<div class="sec">Участники (${r.members.length})</div>`+r.members.map(id=>{const u=users[id];return`<div class="row" style="cursor:default"><div class="av">${u?ini(u.name):"?"}</div><div class="mid"><div class="nm">${u?nk(u):"?"}${id==r.owner?'<span class="crown">владелец</span>':""}</div></div>${ow&&id!=me.id?`<button class="ab" data-rm="${id}">Убрать</button>`:""}</div>`}).join("");
+if(ow)h+=`<div class="sec">Добавить людей</div><input class="in" id="gq" placeholder="Поиск по имени"><div id="gadd"></div>`;
+h+=`<div class="set"><button class="btn t" id="gx" style="width:100%;color:#d32f2f">${ow?"Удалить для всех":"Покинуть"}</button></div>`;$("gl").innerHTML=h;fa()}
+function fa(){const r=rooms[rid];if(!r||!$("gadd"))return;const q=($("gq").value||"").toLowerCase().replace(/^@/,"");
+$("gadd").innerHTML=Object.values(users).filter(u=>!r.members.includes(u.id)&&!u.banned&&(!q||u.lname.includes(q))).slice(0,30).map(u=>`<div class="row" style="cursor:default"><div class="av">${ini(u.name)}</div><div class="mid"><div class="nm">${nk(u)}</div></div><button class="ab g" data-ad="${u.id}">Добавить</button></div>`).join("")||'<p class="pv" style="padding:12px 20px">Некого добавлять</p>'}
+$("gl").oninput=e=>{if(e.target.id=="gq")fa()};
+$("gl").onclick=async e=>{const t=e.target,r=rooms[rid];if(!r)return;try{
+if(t.dataset.rm){r.members=r.members.filter(x=>x!=t.dataset.rm);await updateDoc(doc(db,"rooms",rid),{members:r.members});rg()}
+else if(t.dataset.ad){r.members=[...r.members,t.dataset.ad];await updateDoc(doc(db,"rooms",rid),{members:r.members});rg()}
+else if(t.id=="gsv"){await updateDoc(doc(db,"rooms",rid),{name:$("gn").value.trim()||r.name,desc:$("gd").value.trim()});alert("Сохранено")}
+else if(t.id=="gx"){if(r.owner==me.id){if(confirm("Удалить «"+r.name+"» для всех?")){await deleteDoc(doc(db,"rooms",rid));go("list")}}else if(confirm("Покинуть «"+r.name+"»?")){await updateDoc(doc(db,"rooms",rid),{members:r.members.filter(x=>x!=me.id)});go("list")}}}catch(e){er2(e)}};
+$("gb").onclick=()=>rooms[rid]?openChat("r",rid):go("list");
 // ---- settings
 const D=[["Внешний вид",[["dark","Тема","sel",["Системная","Светлая","Тёмная"]],["hue","Цвет акцента","hue"],["fs","Размер шрифта","sel",["Мелкий","Обычный","Крупный","Огромный"],1],["br","Скругление пузырей","sel",["Квадратные","Средние","Круглые"],1],["compact","Компактный список","sw"],["anim","Анимации","sw",1]]],
 ["Конфиденциальность",[["seen","Время посещения","sel",["Все","Контакты","Никто"]],["rr","Отчёты о прочтении","sw",1],["photo","Фото профиля","sel",["Все","Контакты","Никто"]],["tmr","Исчезающие сообщения","sel",["Выкл.","24 часа","7 дней"]],["scr","Запретить скриншоты","sw"],["lock","Блокировка по отпечатку","sw"]]],
@@ -151,8 +185,8 @@ const D=[["Внешний вид",[["dark","Тема","sel",["Системная
 ["Уведомления",[["nt","Уведомления","sw",1],["tone","Звук","sel",["По умолчанию","Тихий","Колокольчик"]],["vib","Вибрация","sel",["Выкл.","Короткая","Длинная"]],["prev","Показывать текст","sw",1],["dnd","Не беспокоить","sw"]]],
 ["Данные",[["net","Экономия трафика","sw"],["cache","Автоочистка кэша","sel",["Никогда","Раз в неделю","Раз в месяц"]]]]];
 window.__s=(k,v)=>{S[k]=v;sv();apply();if(k=="hue")bs()};
-function bs(){let h=`<div class="row" style="cursor:default"><div class="av" style="width:64px;height:64px;font-size:28px">${ini(me?.name)}</div><div><div class="nm" style="font-size:1.2em">${esc(me?.name||"")}</div><div class="pv">${isAdmin?"👑 Администратор":"Пользователь"}</div></div></div>`;
-D.forEach(s=>{h+=`<div class="sec">${s[0]}</div>`;s[1].forEach(x=>{const k=x[0];if(x[2]=="hue")h+=`<div class="set"><span>${x[1]}</span></div><div class="hues">${[160,210,265,330,10,40,90].map(c=>`<b style="background:hsl(${c} 60% 45%)" class="${g("hue",160)==c?"on":""}" onclick="__s('hue',${c})"></b>`).join("")}</div>`;
+function bs(){let h=`<div class="row" style="cursor:default"><div class="av" style="width:64px;height:64px;font-size:28px">${ini(me?.name)}</div><div><div class="nm" style="font-size:1.2em">${me?nk(me):""}</div><div class="pv">${isAdmin?"👑 Администратор":"Пользователь"}</div></div></div>`;
+h+=starsCard();D.forEach(s=>{h+=`<div class="sec">${s[0]}</div>`;s[1].forEach(x=>{const k=x[0];if(x[2]=="hue")h+=`<div class="set"><span>${x[1]}</span></div><div class="hues">${[160,210,265,330,10,40,90].map(c=>`<b style="background:hsl(${c} 60% 45%)" class="${g("hue",160)==c?"on":""}" onclick="__s('hue',${c})"></b>`).join("")}</div>`;
 else if(x[2]=="sw")h+=`<div class="set"><span>${x[1]}</span><input type="checkbox" class="sw" ${g(k,x[3])?"checked":""} onchange="__s('${k}',this.checked?1:0)"></div>`;
 else h+=`<div class="set"><span>${x[1]}</span><select onchange="__s('${k}',+this.value)">${x[3].map((o,j)=>`<option value="${j}"${g(k,x[4])==j?" selected":""}>${o}</option>`).join("")}</select></div>`});});
 h+='<div class="set"><button class="btn" id="lo" style="width:100%">Выйти</button></div>';$("sl").innerHTML=h;$("lo").onclick=lo}
@@ -166,10 +200,12 @@ $("al").innerHTML=`<div class="hero"><h2>${isAdmin?"👑 Привет, Було�
 <div class="stats"><div class="st"><i>👥</i><b>${a.length}</b><small>пользователей</small></div><div class="st"><i>💬</i><b>${stat.msgs}</b><small>сообщений</small></div><div class="st"><i>🚫</i><b>${a.filter(u=>u.banned).length}</b><small>в бане</small></div><div class="st"><i>🔥</i><b>${today}</b><small>новых за сутки</small></div></div>
 ${isAdmin?`<div class="pan"><h3>📢 Объявление всем</h3><input class="in" id="at" placeholder="Текст объявления"><button class="ab g" id="asnd" style="width:100%;padding:12px">Отправить всем 🚀</button></div>
 <div class="pan"><h3>🔐 Регистрация</h3><button class="ab d" id="r1">Открыть</button> <button class="ab" id="r0">Закрыть</button></div>`:""}
-<div class="pan"><h3>🧑‍🤝‍🧑 Пользователи</h3>${a.sort((x,y)=>x.lname.localeCompare(y.lname)).map(u=>`<div class="ur"><div class="av">${ini(u.name)}</div><div class="mid"><div class="nm">${esc(u.name)}${u.role=="admin"?'<span class="crown">👑</span>':""}${u.banned?'<span class="tag">БАН</span>':""}</div>${isAdmin&&ph[u.id]?`<div class="pv" style="color:#fff9">📞 ${esc(ph[u.id])}</div>`:""}</div>${u.role=="admin"||!isAdmin?"":`<button class="ab ${u.banned?"g":""}" data-b="${u.id}">${u.banned?"Разбан":"Бан"}</button><button class="ab d" data-d="${u.id}">🗑</button>`}</div>`).join("")}</div>`;
-if(isAdmin){$("asnd").onclick=async()=>{const t=$("at").value.trim();if(t){await addDoc(collection(db,"announcements"),{text:t,ts:serverTimestamp()});$("at").value="";alert("Отправлено ✅")}};
+<div class="pan"><h3>🧑‍🤝‍🧑 Пользователи</h3>${a.sort((x,y)=>x.lname.localeCompare(y.lname)).map(u=>`<div class="ur"><div class="av">${ini(u.name)}</div><div class="mid"><div class="nm">${esc(u.name)}${u.role=="admin"?'<span class="crown">👑</span>':""}${u.banned?'<span class="tag">БАН</span>':""}</div>${isAdmin&&ph[u.id]?`<div class="pv" style="color:#fff9">📞 ${esc(ph[u.id])}</div>`:""}</div>${isAdmin?`<button class="ab g" data-s="${u.id}">⭐</button>`:""}${u.role=="admin"||!isAdmin?"":`<button class="ab ${u.banned?"g":""}" data-b="${u.id}">${u.banned?"Разбан":"Бан"}</button><button class="ab d" data-d="${u.id}">🗑</button>`}</div>`).join("")}</div>`;
+if(isAdmin){$("al").querySelectorAll("[data-s]").forEach(b=>b.onclick=async()=>{const n=+prompt("Сколько ⭐ выдать? (можно отрицательное)","50");if(!n)return;const r=doc(db,"wallet",b.dataset.s);try{const w=await getDoc(r);if(w.exists())await updateDoc(r,{stars:Math.max(0,w.data().stars+n)});else await setDoc(r,{stars:Math.max(0,30+n),premium:false,lastBonus:new Date(0)});alert("Готово")}catch(e){alert("Ошибка: "+e.code)}});$("asnd").onclick=async()=>{const t=$("at").value.trim();if(t){await addDoc(collection(db,"announcements"),{text:t,ts:serverTimestamp()});$("at").value="";alert("Отправлено ✅")}};
 $("r1").onclick=()=>setDoc(doc(db,"settings","app"),{regOpen:true});$("r0").onclick=()=>setDoc(doc(db,"settings","app"),{regOpen:false});
 $("al").querySelectorAll("[data-b]").forEach(b=>b.onclick=()=>updateDoc(doc(db,"users",b.dataset.b),{banned:!users[b.dataset.b].banned}));
 $("al").querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>confirm("Удалить профиль?")&&deleteDoc(doc(db,"users",b.dataset.d)))}}
 apply();
+document.addEventListener("click",()=>{if("Notification" in window&&Notification.permission=="default")Notification.requestPermission()},{once:true});
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script></body></html>
